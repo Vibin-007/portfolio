@@ -17,7 +17,7 @@ export const navItems: NavItem[] = [
   { label: "About", href: "#about" },
   { label: "Skills", href: "#skills" },
   { label: "Work", href: "#work" },
-  { label: "Experience", href: "#experience" },
+  { label: "Education", href: "#education" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -32,7 +32,7 @@ export interface HeroCopy {
 
 export const hero: HeroCopy = {
   headlineLines: ["BUILDING", "DIGITAL", "EXPERIENCES."],
-  name: "VIBIN D.",
+  name: "VIBIN D",
   subtitle:
     "Developer exploring the intersection of intelligent systems, mobile applications, and immersive digital experiences.",
   primaryCta: { label: "Explore my work", href: "#work" },
@@ -49,7 +49,7 @@ export interface AboutContent {
 
 export const about: AboutContent = {
   eyebrow: "01 \u2014 About",
-  headlineLines: ["CURIOUS BY NATURE.", "BUILDER BY CHOICE."],
+  headlineLines: ["CURIOUS BY NATURE", "BUILDER BY CHOICE"],
   biography:
     "I'm an AI & Data Science undergraduate at Rathinam College of Arts and Science. With a strong foundation in Machine Learning and hands-on experience in Python, data analysis, and full-stack web development, I bridge the gap between intelligent backend systems and intuitive user interfaces. Let's build something incredible together!",
   cta: { label: "View selected work", href: "#work" },

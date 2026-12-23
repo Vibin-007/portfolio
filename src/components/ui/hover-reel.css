@@ -1,0 +1,131 @@
+.hr {
+  --hr-bg: #f5f3ef;
+  --hr-surface: #ffffff;
+  --hr-border: rgba(8, 8, 8, 0.14);
+  --hr-ink: #080808;
+  --hr-muted: #6b6a65;
+  --hr-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.25);
+  position: relative;
+  width: 100%;
+}
+
+.hr--night {
+  --hr-bg: #111111;
+  --hr-surface: #171717;
+  --hr-border: rgba(245, 243, 239, 0.22);
+  --hr-ink: #f5f3ef;
+  --hr-muted: #888781;
+  --hr-shadow: 0 28px 70px -12px rgba(0, 0, 0, 0.9);
+}
+
+.hr__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hr__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--color-line, rgba(245, 243, 239, 0.14));
+  padding-block: 1.5rem;
+}
+
+.hr__list > li:last-child .hr__row {
+  border-bottom: 1px solid var(--color-line, rgba(245, 243, 239, 0.14));
+}
+
+.hr__inline {
+  display: none;
+}
+
+.hr__thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  width: 216px;
+  height: 268px;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--hr-border);
+  background: var(--hr-bg);
+  box-shadow: var(--hr-shadow);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.84);
+  transform-origin: center center;
+  will-change: translate, transform, opacity;
+  transition:
+    opacity 0.24s ease,
+    transform 0.46s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hr__thumb[data-open] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hr__strip {
+  width: 100%;
+  height: 100%;
+  will-change: translate;
+  transition: translate 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hr__shot {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 0.9rem;
+  color: var(--hr-ink);
+  background: var(--hr-bg);
+}
+
+.hr__qr-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 164px;
+  margin-inline: auto;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+  background: #f5f3ef;
+}
+
+.hr[data-motion="reduced"] .hr__thumb,
+.hr[data-motion="reduced"] .hr__strip {
+  transition-duration: 0.001ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hr__thumb,
+  .hr__strip {
+    transition-duration: 0.001ms;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hr__thumb {
+    display: none;
+  }
+
+  .hr__inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0.2rem;
+    border-radius: 0.5rem;
+    background: #f5f3ef;
+    flex-shrink: 0;
+  }
+}

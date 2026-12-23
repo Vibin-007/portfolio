@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { prefersReducedMotion } from "@/animations/transitions";
+
 interface BrowserMockProps {
   variant: "event" | "portfolio" | "campnotes" | "queueless";
   image?: string;
@@ -101,8 +104,8 @@ function PortfolioUI() {
       </div>
 
       <div className="mt-1 space-y-1.5">
-        <p className="font-display text-[1.1rem] leading-[0.95] text-paper">Building digital</p>
-        <p className="font-display text-[1.1rem] leading-[0.95] text-paper/85">experiences.</p>
+        <p className="font-display text-[1.1rem] leading-[1.2] text-paper">Building digital</p>
+        <p className="font-display text-[1.1rem] leading-[1.2] text-paper/85">experiences.</p>
       </div>
 
       <div className="grid grid-cols-3 gap-2">
@@ -167,10 +170,11 @@ function CampNotesUI() {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        {notes.map((note) => (
+        {notes.map((note, idx) => (
           <div
             key={note.title}
-            className="flex items-center justify-between rounded-lg border border-line bg-elevated/60 px-2.5 py-1.5"
+            style={{ transitionDelay: `${idx * 45}ms` }}
+            className="flex items-center justify-between rounded-lg border border-line bg-elevated/60 px-2.5 py-1.5 transition-[border-color,transform] duration-500 ease-[var(--ease-out-expo)] group-hover:border-line-strong group-hover:translate-x-1"
           >
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
@@ -198,18 +202,37 @@ function CampNotesUI() {
   );
 }
 
+const queueTokens = [
+  { num: "#104", type: "Priority" },
+  { num: "#105", type: "Priority" },
+  { num: "#106", type: "General" },
+];
+
 function QueueLessUI() {
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const id = window.setInterval(() => setStep((s) => (s + 1) % queueTokens.length), 3200);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const active = queueTokens[step];
+  const baseNum = 104 + step;
   const waitingTokens = [
-    { num: "#105", type: "Priority", wait: "5 min" },
-    { num: "#106", type: "General", wait: "10 min" },
-    { num: "#107", type: "Support", wait: "15 min" },
+    { num: `#${baseNum + 1}`, type: "Priority", wait: "5 min" },
+    { num: `#${baseNum + 2}`, type: "General", wait: "10 min" },
+    { num: `#${baseNum + 3}`, type: "Support", wait: "15 min" },
   ];
 
   return (
     <div className="flex h-full flex-col gap-2.5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-emerald-400" />
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+          </span>
           <span className="font-mono text-[0.64rem] font-medium tracking-wide text-paper">QueueLess</span>
           <span className="text-[0.5rem] uppercase tracking-wider text-muted">• Counter 01</span>
         </div>
@@ -221,8 +244,10 @@ function QueueLessUI() {
       <div className="flex items-center justify-between rounded-lg border border-paper/20 bg-gradient-to-r from-accent/20 via-elevated to-elevated p-2.5">
         <div>
           <span className="text-[0.48rem] font-mono uppercase tracking-[0.2em] text-muted">Now Serving</span>
-          <p className="font-display text-[1.3rem] leading-none text-paper mt-0.5">#104</p>
-          <span className="text-[0.46rem] text-muted">Token Category: Priority</span>
+          <p className="font-display text-[1.3rem] leading-[1.2] text-paper mt-0.5 transition-all duration-300">
+            {active.num}
+          </p>
+          <span className="text-[0.46rem] text-muted">Token Category: {active.type}</span>
         </div>
         <div className="text-right">
           <span className="rounded-full bg-paper px-2.5 py-1 font-mono text-[0.5rem] font-semibold uppercase tracking-wider text-ink">
@@ -236,7 +261,7 @@ function QueueLessUI() {
         <p className="mb-1 text-[0.46rem] uppercase tracking-widest text-muted">Up Next in Line</p>
         <div className="grid grid-cols-3 gap-1.5">
           {waitingTokens.map((t) => (
-            <div key={t.num} className="rounded-md border border-line bg-elevated/60 p-1.5 text-center">
+            <div key={t.num} className="rounded-md border border-line bg-elevated/60 p-1.5 text-center transition-colors duration-300">
               <p className="font-display text-[0.75rem] text-paper">{t.num}</p>
               <p className="text-[0.44rem] text-muted">{t.type}</p>
               <p className="text-[0.42rem] text-accent mt-0.5">~{t.wait}</p>
@@ -249,7 +274,7 @@ function QueueLessUI() {
         <span className="text-[0.46rem] text-muted">Staff Controls</span>
         <div className="flex items-center gap-1.5">
           <span className="rounded bg-paper px-2 py-0.5 text-[0.46rem] font-medium text-ink">
-            Call Next (#105)
+            Call Next (#{baseNum + 1})
           </span>
           <span className="rounded border border-line px-1.5 py-0.5 text-[0.44rem] text-muted">
             Reset

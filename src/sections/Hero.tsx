@@ -1,17 +1,64 @@
-import { useLayoutEffect, useRef } from "react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { gsap } from "@/animations/gsap";
-import { createHeroIntro, setupHeroScroll } from "@/animations/heroTimeline";
+import { createHeroIntro, prepareHeroIntro, setupHeroScroll } from "@/animations/heroTimeline";
 import { hero } from "@/data/site";
 import { scrollToTarget } from "@/lib/smoothScroll";
 import { SplitText } from "@/components/SplitText";
 
 interface HeroProps {
   intro: boolean;
+  handoffRect: DOMRect | null;
 }
 
-export function Hero({ intro }: HeroProps) {
+export function Hero({ intro, handoffRect }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const nameWrapRef = useRef<HTMLDivElement>(null);
+  const nameTextRef = useRef<HTMLParagraphElement>(null);
+  const [nameSize, setNameSize] = useState<number | null>(null);
+
+  const fitNameToWidth = useCallback(() => {
+    const wrap = nameWrapRef.current;
+    const text = nameTextRef.current;
+    if (!wrap || !text) return;
+
+    const styles = window.getComputedStyle(wrap);
+    const padX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+    const available = wrap.clientWidth - padX;
+    const currentWidth = text.scrollWidth;
+    const currentSize = parseFloat(window.getComputedStyle(text).fontSize);
+
+    if (available > 0 && currentWidth > 0 && currentSize > 0) {
+      const fitted = Math.floor(currentSize * (available / currentWidth) * 0.985 * 10) / 10;
+      if (Number.isFinite(fitted) && fitted > 12) {
+        setNameSize((prev) => (prev !== null && Math.abs(prev - fitted) < 1.5 ? prev : fitted));
+      }
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    fitNameToWidth();
+
+    const wrap = nameWrapRef.current;
+    const text = nameTextRef.current;
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fitNameToWidth) : null;
+    if (ro && wrap) ro.observe(wrap);
+    if (ro && text) ro.observe(text);
+
+    window.addEventListener("resize", fitNameToWidth);
+    if ("fonts" in document) {
+      document.fonts.ready.then(fitNameToWidth).catch(() => undefined);
+      document.fonts.addEventListener?.("loadingdone", fitNameToWidth);
+    }
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", fitNameToWidth);
+      if ("fonts" in document) {
+        document.fonts.removeEventListener?.("loadingdone", fitNameToWidth);
+      }
+    };
+  }, [fitNameToWidth]);
 
   useLayoutEffect(() => {
     const el = sectionRef.current;
@@ -24,93 +71,95 @@ export function Hero({ intro }: HeroProps) {
 
   useLayoutEffect(() => {
     const el = sectionRef.current;
-    if (!intro || !el) return;
+    if (!el) return;
+    if (!intro) {
+      prepareHeroIntro(el);
+      return;
+    }
     const ctx = gsap.context(() => {
-      createHeroIntro(el);
+      createHeroIntro(el, handoffRect);
     }, el);
     return () => ctx.revert();
-  }, [intro]);
+  }, [intro, handoffRect]);
 
   return (
     <section id="hero" ref={sectionRef} className="relative min-h-[100svh] w-full overflow-hidden">
       <div
+        ref={nameWrapRef}
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 flex justify-center px-5 pt-5 sm:px-8 sm:pt-7 md:px-10 md:pt-8 lg:px-12 lg:pt-10 select-none"
+      >
+        <p
+          ref={nameTextRef}
+          data-hero="name"
+          className="font-display inline-block whitespace-nowrap leading-[1.32] text-paper/90"
+          style={{
+            fontSize: nameSize ? `${nameSize}px` : "17vw",
+          }}
+        >
+          {hero.name}
+        </p>
+      </div>
+
+      <div
+        data-hero="portrait"
+        className="pointer-events-none absolute inset-0 z-10 flex items-start justify-center pt-[7svh] sm:pt-[8svh] lg:items-end lg:pt-0 select-none"
+      >
+        <div className="relative flex items-center justify-center lg:translate-y-28 xl:translate-y-36">
+          <div
+            className="pointer-events-none absolute inset-x-[-15%] top-[24%] bottom-0 -z-10 rounded-full bg-[radial-gradient(circle_at_50%_40%,rgba(245,243,239,0.22),rgba(245,243,239,0.07)_48%,transparent_72%)] blur-3xl"
+            aria-hidden="true"
+          />
+          <img
+            src="/images/PHOTO.webp"
+            alt={hero.name}
+            width={876}
+            height={940}
+            loading="eager"
+            decoding="async"
+            className="relative z-10 h-auto w-[114vw] sm:w-[88vw] lg:h-[108svh] lg:w-auto xl:h-[112svh] max-h-[1180px] object-contain drop-shadow-[0_25px_50px_rgba(0,0,0,0.9)]"
+            style={{
+              maxWidth: "none",
+              maskImage: "linear-gradient(to bottom, black 82%, rgba(0,0,0,0.85) 93%, transparent 100%)",
+              WebkitMaskImage: "linear-gradient(to bottom, black 82%, rgba(0,0,0,0.85) 93%, transparent 100%)",
+            }}
+          />
+        </div>
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[32%] bg-gradient-to-t from-ink via-ink/60 via-35% to-transparent lg:h-[26%]"
+          aria-hidden="true"
+        />
+      </div>
+
+      <div
         data-hero="veil"
-        className="pointer-events-none absolute inset-0 z-10 bg-ink opacity-0"
+        className="pointer-events-none absolute inset-0 z-20 bg-ink opacity-0"
         aria-hidden="true"
       />
 
       <div
         data-hero="content"
-        className="shell relative z-20 flex min-h-[100svh] flex-col justify-between py-10 md:py-12"
+        className="relative z-30 flex min-h-[100svh] w-full flex-col justify-end px-5 pt-[38svh] pb-6 sm:px-8 sm:pt-[44svh] sm:pb-8 md:px-10 md:pt-12 md:pb-9 lg:px-12 lg:pb-10"
       >
-        <div className="my-auto flex flex-col justify-between gap-10 py-2 md:py-4 lg:flex-row lg:items-center xl:gap-14">
-          <div className="max-w-2xl xl:max-w-3xl">
-            <div data-hero="headline">
-              <SplitText as="h1" lines={hero.headlineLines} className="headline" />
-            </div>
+        <div className="flex w-full flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-8 lg:gap-12">
+          <div data-hero="headline" className="self-start text-left md:max-w-[44%]">
+            <SplitText as="h1" lines={hero.headlineLines} className="headline headline--hero" />
+          </div>
 
-            <div className="mt-8 flex flex-col gap-6">
-              <div className="max-w-xl">
-                <p
-                  data-hero="name"
-                  className="text-paper leading-none tracking-[-0.02em] whitespace-nowrap"
-                  style={{
-                    fontFamily: "'Bodoni Moda', ui-serif, Georgia, serif",
-                    fontSize: "clamp(1.6rem, 3.5vw, 3rem)",
-                    fontWeight: 600,
-                    fontOpticalSizing: "auto",
-                  }}
-                >
-                  {hero.name}
-                </p>
-                <p data-hero="subtitle" className="body-lg mt-4">
-                  {hero.subtitle}
-                </p>
-              </div>
-            </div>
+          <div className="flex max-w-md flex-col items-end self-end text-right md:max-w-[24rem] lg:max-w-[29rem] xl:max-w-[33rem]">
+            <p data-hero="subtitle" className="body-lg">
+              {hero.subtitle}
+            </p>
 
-            <div data-hero="ctas" className="mt-9 flex flex-wrap items-center gap-3">
-              <button type="button" className="btn btn--solid" onClick={() => scrollToTarget(hero.primaryCta.href)}>
+            <div data-hero="ctas" className="mt-5 flex flex-wrap items-center justify-end gap-3 sm:mt-6 sm:flex-nowrap lg:mt-7">
+              <button type="button" className="btn btn--solid whitespace-nowrap" onClick={() => scrollToTarget(hero.primaryCta.href)}>
                 {hero.primaryCta.label}
                 <ArrowUpRight size={15} strokeWidth={1.6} />
               </button>
-              <button type="button" className="btn" onClick={() => scrollToTarget(hero.secondaryCta.href)}>
+              <button type="button" className="btn whitespace-nowrap" onClick={() => scrollToTarget(hero.secondaryCta.href)}>
                 {hero.secondaryCta.label}
               </button>
             </div>
           </div>
-
-          <div
-            data-hero="portrait"
-            className="relative flex shrink-0 items-center justify-center lg:justify-end"
-          >
-            <div className="relative flex items-center justify-center">
-              <div
-                className="pointer-events-none absolute -inset-10 -z-10 rounded-full bg-gradient-to-tr from-paper/15 via-paper/5 to-transparent blur-3xl opacity-80"
-                aria-hidden="true"
-              />
-              <img
-                src="/images/PHOTO.png"
-                alt={hero.name}
-                width={955}
-                height={1047}
-                loading="eager"
-                decoding="async"
-                className="relative z-10 w-auto max-h-[54vh] sm:max-h-[60vh] lg:max-h-[72vh] xl:max-h-[78vh] max-w-[320px] sm:max-w-[380px] md:max-w-[440px] lg:max-w-[500px] xl:max-w-[580px] 2xl:max-w-[640px] object-contain drop-shadow-[0_25px_50px_rgba(0,0,0,0.9)] select-none pointer-events-none"
-                style={{
-                  maskImage: "linear-gradient(to bottom, black 82%, transparent 100%)",
-                  WebkitMaskImage: "linear-gradient(to bottom, black 82%, transparent 100%)",
-                }}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div data-hero="meta" className="flex items-center gap-3">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-paper">
-            <ArrowDown size={15} strokeWidth={1.6} className="drift" />
-          </span>
-          <span className="eyebrow">{hero.scrollHint}</span>
         </div>
       </div>
     </section>

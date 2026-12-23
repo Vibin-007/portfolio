@@ -17,6 +17,7 @@ const marqueeItems = [
 
 export function About() {
   const ref = useReveal<HTMLElement>();
+  const words = about.biography.split(" ");
 
   return (
     <section id="about" ref={ref} className="section border-t border-line">
@@ -24,8 +25,17 @@ export function About() {
         <SectionHeading eyebrow={about.eyebrow} lines={about.headlineLines} />
 
         <div className="mt-16 max-w-4xl md:mt-20">
-          <p className="text-[clamp(1.15rem,2vw,1.6rem)] leading-[1.55] text-paper/85" data-reveal="up">
-            {about.biography}
+          <p
+            className="text-[clamp(1.05rem,1.8vw,1.45rem)] leading-[1.75] text-paper"
+            data-reveal="scroll-words"
+            aria-label={about.biography}
+          >
+            {words.map((word, index) => (
+              <span key={`${word}-${index}`} aria-hidden="true">
+                <span className="scroll-word">{word}</span>
+                {index < words.length - 1 ? " " : ""}
+              </span>
+            ))}
           </p>
 
           <div data-reveal="up" className="mt-10">
@@ -42,7 +52,7 @@ export function About() {
           {[...marqueeItems, ...marqueeItems].map((item, index) => (
             <span
               key={`${item}-${index}`}
-              className="flex shrink-0 items-center gap-12 font-display text-[clamp(1.6rem,3vw,2.6rem)] leading-none text-paper/40"
+              className="flex shrink-0 items-center gap-12 font-display text-[clamp(1.6rem,3vw,2.6rem)] leading-[1.2] text-paper/40"
             >
               {item}
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />

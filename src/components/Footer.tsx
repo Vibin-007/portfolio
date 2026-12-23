@@ -1,93 +1,56 @@
-import { ArrowUp, Mail } from "lucide-react";
-import { GithubMark, LinkedinMark } from "@/components/BrandIcons";
+import { useLayoutEffect, useRef } from "react";
+import { gsap } from "@/animations/gsap";
+import { setupFooterReveal } from "@/animations/scrollScenes";
 import { navItems, identity } from "@/data/site";
-import { contact } from "@/data/contact";
-import { scrollToTop, scrollToTarget } from "@/lib/smoothScroll";
-import { useReveal } from "@/hooks/useReveal";
+import { scrollToTarget } from "@/lib/smoothScroll";
 
 export function Footer() {
-  const ref = useReveal<HTMLElement>();
+  const footerRef = useRef<HTMLElement>(null);
   const year = new Date().getFullYear();
 
+  useLayoutEffect(() => {
+    const el = footerRef.current;
+    if (!el) return;
+    const ctx = gsap.context(() => {
+      setupFooterReveal(el);
+    }, el);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <footer ref={ref} className="border-t border-line">
-      <div className="shell py-14 md:py-20">
-        <div className="flex flex-col gap-14 md:flex-row md:items-start md:justify-between">
-          <div className="max-w-md" data-reveal="up">
-            <p className="font-display text-[clamp(2rem,4vw,3rem)] leading-none text-paper">{identity.name}</p>
-            <p className="mt-4 text-sm leading-relaxed text-muted">
-              Exploring intelligent systems, mobile applications, and immersive digital experiences.
+    <footer
+      ref={footerRef}
+      className="relative z-0 bg-[#101010] text-paper md:sticky md:bottom-0"
+    >
+      <div
+        data-footer-inner
+        className="flex w-full flex-col justify-end px-5 pt-12 pb-7 sm:px-8 md:px-10 md:pt-16 md:pb-8 lg:px-12"
+      >
+        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div className="flex flex-col gap-3">
+            <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
+              {navItems.map((item) => (
+                <button
+                  key={item.href}
+                  type="button"
+                  onClick={() => scrollToTarget(item.href)}
+                  className="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-muted transition-colors hover:text-paper"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+            <p className="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-muted/80">
+              © {year} {identity.name.replace(".", "")}. All rights reserved.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-12 sm:gap-20">
-            <div>
-              <p className="eyebrow mb-5">Navigate</p>
-              <ul className="space-y-3">
-                {navItems.map((item) => (
-                  <li key={item.href}>
-                    <button
-                      type="button"
-                      onClick={() => scrollToTarget(item.href)}
-                      className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted transition-colors hover:text-paper"
-                    >
-                      {item.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <p className="eyebrow mb-5">Elsewhere</p>
-              <ul className="space-y-3">
-                <li>
-                  <a
-                    href={contact.github}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted transition-colors hover:text-paper"
-                  >
-                    <GithubMark size={13} /> GitHub
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={contact.linkedin}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted transition-colors hover:text-paper"
-                  >
-                    <LinkedinMark size={13} /> LinkedIn
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={`mailto:${contact.email}`}
-                    className="inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted transition-colors hover:text-paper"
-                  >
-                    <Mail size={13} strokeWidth={1.6} /> Email
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-14 flex flex-col gap-6 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-muted">
-            © {year} {identity.name} — All rights reserved
-          </p>
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="group inline-flex items-center gap-2 self-start font-mono text-[0.64rem] uppercase tracking-[0.18em] text-muted transition-colors hover:text-paper sm:self-auto"
+          <p
+            aria-hidden="true"
+            className="font-display select-none whitespace-nowrap text-[clamp(3.6rem,11.5vw,10.5rem)] leading-[1.08] tracking-[-0.02em] text-paper"
           >
-            Back to top
-            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-line transition-all duration-500 group-hover:border-paper group-hover:-translate-y-0.5">
-              <ArrowUp size={13} strokeWidth={1.6} />
-            </span>
-          </button>
+            VIBIN D
+          </p>
         </div>
       </div>
     </footer>

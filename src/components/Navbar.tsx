@@ -186,7 +186,7 @@ export function Navbar({ ready }: { ready: boolean }) {
                   <span className="font-mono text-[0.62rem] tracking-[0.2em] text-muted">
                     0{index + 1}
                   </span>
-                  <span className="font-display text-[2.6rem] leading-none text-paper">{item.label}</span>
+                  <span className="font-display text-[2.6rem] leading-[1.2] text-paper">{item.label}</span>
                 </motion.button>
               ))}
             </nav>

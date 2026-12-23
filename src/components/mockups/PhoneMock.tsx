@@ -29,13 +29,13 @@ export function PhoneMock() {
         </div>
 
         <div className="mt-4">
-          <p className="font-display text-lg leading-tight text-paper">Midnight Frequencies</p>
+          <p className="font-display text-lg leading-[1.3] text-paper">Midnight Frequencies</p>
           <p className="mt-0.5 text-[0.62rem] tracking-wide text-muted">Vibe Sessions</p>
         </div>
 
         <div className="mt-4">
           <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
-            <div className="h-full w-2/5 rounded-full bg-paper/80" />
+            <div className="phone-progress h-full w-2/5 rounded-full bg-paper/80" />
           </div>
           <div className="mt-1.5 flex justify-between font-mono text-[0.5rem] text-muted">
             <span>1:24</span>

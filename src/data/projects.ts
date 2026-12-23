@@ -45,7 +45,6 @@ export const projects: Project[] = [
       kind: "browser",
       variant: "event",
       alt: "Admin dashboard of RGF 2025 college event management system with category listings, event metrics, and registration logs.",
-      image: "/images/Event.png",
     },
     featured: true,
   },

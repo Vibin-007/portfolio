@@ -47,6 +47,33 @@ export function revealWords(scope: HTMLElement, options: RevealWordsOptions = {}
   });
 }
 
+/** Scroll-scrubbed word-by-word illumination as a paragraph passes through the viewport. */
+export function revealScrollWords(scope: HTMLElement) {
+  const words = gsap.utils.toArray<HTMLElement>(".scroll-word", scope);
+  if (!words.length) return;
+
+  if (prefersReducedMotion()) {
+    gsap.set(words, { opacity: 1 });
+    return;
+  }
+
+  gsap.fromTo(
+    words,
+    { opacity: 0.18 },
+    {
+      opacity: 1,
+      ease: "none",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: scope,
+        start: "top 82%",
+        end: "bottom 42%",
+        scrub: 0.35,
+      },
+    },
+  );
+}
+
 interface RevealUpOptions {
   y?: number;
   delay?: number;

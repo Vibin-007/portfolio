@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader } from "@/components/Loader";
+import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Hero } from "@/sections/Hero";
 import { About } from "@/sections/About";
 import { Skills } from "@/sections/Skills";
 import { Projects } from "@/sections/Projects";
-import { DataScience } from "@/sections/DataScience";
-import { Workshops } from "@/sections/Workshops";
-import { Hackathon } from "@/sections/Hackathon";
 import { Education } from "@/sections/Education";
 import { Contact } from "@/sections/Contact";
 import { gsap, ScrollTrigger } from "@/animations/gsap";
@@ -41,6 +39,7 @@ export default function App() {
   const [loaderDone, setLoaderDone] = useState(false);
   const [loaderRemoved, setLoaderRemoved] = useState(false);
   const [intro, setIntro] = useState(false);
+  const [handoffRect, setHandoffRect] = useState<DOMRect | null>(null);
 
   const progressBarRef = useRef<HTMLDivElement>(null);
 
@@ -75,17 +74,22 @@ export default function App() {
   const displayed = useTweenedProgress(target);
 
   useEffect(() => {
-    if (target < 100 || loaderDone) return;
+    if (displayed < 100 || target < 100 || loaderDone) return;
     setLoaderDone(true);
+  }, [displayed, target, loaderDone]);
+
+  useEffect(() => {
+    lockScroll(!loaderRemoved);
+  }, [loaderRemoved]);
+
+  const handleLoaderHandoff = (rect: DOMRect | null) => {
+    setHandoffRect(rect);
     setIntro(true);
-  }, [target, loaderDone]);
+    setLoaderRemoved(true);
+  };
 
   useEffect(() => {
-    lockScroll(!loaderDone);
-  }, [loaderDone]);
-
-  useEffect(() => {
-    if (!loaderDone || !progressBarRef.current) return;
+    if (!loaderRemoved || !progressBarRef.current) return;
     const bar = progressBarRef.current;
     const ctx = gsap.context(() => {
       setupScrollProgress(bar);
@@ -95,7 +99,7 @@ export default function App() {
       window.clearTimeout(refresh);
       ctx.revert();
     };
-  }, [loaderDone]);
+  }, [loaderRemoved]);
 
   return (
     <>
@@ -104,17 +108,20 @@ export default function App() {
       </div>
 
       <SmoothScroll>
-        <main id="main">
-          <Hero intro={intro} />
-          <About />
-          <Skills />
-          <Projects />
-          <DataScience />
-          <Workshops />
-          <Hackathon />
-          <Education />
-          <Contact />
-        </main>
+        <div className="relative bg-[#101010]">
+          <main
+            id="main"
+            className="relative z-10 rounded-b-3xl border-b border-line-strong bg-ink shadow-[0_28px_80px_rgba(0,0,0,0.95)]"
+          >
+            <Hero intro={intro} handoffRect={handoffRect} />
+            <About />
+            <Skills />
+            <Projects />
+            <Education />
+            <Contact />
+          </main>
+          <Footer />
+        </div>
       </SmoothScroll>
 
       <div className="grain" aria-hidden="true" />
@@ -123,7 +130,7 @@ export default function App() {
         <Loader
           progress={displayed}
           done={loaderDone}
-          onComplete={() => setLoaderRemoved(true)}
+          onHandoff={handleLoaderHandoff}
         />
       ) : null}
     </>

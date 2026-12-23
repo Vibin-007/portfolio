@@ -1,15 +1,16 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap, ScrollTrigger } from "@/animations/gsap";
-import { revealClip, revealUp, revealWords } from "@/animations/transitions";
+import { revealClip, revealScrollWords, revealUp, revealWords } from "@/animations/transitions";
 
 /**
  * Declarative scroll reveals for a section root.
  *
  * Mark descendants with:
- *  - data-reveal="words"   → masked word reveal (SplitText headings)
- *  - data-reveal="up"      → single element rise-in
- *  - data-reveal="stagger" → stagger the element's direct children
- *  - data-reveal="clip"    → clip-path media reveal
+ *  - data-reveal="words"        → masked word reveal
+ *  - data-reveal="scroll-words" → scroll-scrubbed word-by-word illumination
+ *  - data-reveal="up"           → single element rise-in
+ *  - data-reveal="stagger"      → stagger the element's direct children
+ *  - data-reveal="clip"         → clip-path media reveal
  *
  * Kept deliberately non-nested to avoid duplicate triggers.
  */
@@ -22,6 +23,8 @@ export function useReveal<T extends HTMLElement = HTMLElement>() {
 
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>('[data-reveal="words"]', el).forEach((node) => revealWords(node));
+
+      gsap.utils.toArray<HTMLElement>('[data-reveal="scroll-words"]', el).forEach((node) => revealScrollWords(node));
 
       gsap.utils.toArray<HTMLElement>('[data-reveal="up"]', el).forEach((node) =>
         revealUp(node, { trigger: node }),

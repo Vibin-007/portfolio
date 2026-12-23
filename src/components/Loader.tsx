@@ -5,43 +5,41 @@ import { prefersReducedMotion } from "@/animations/transitions";
 interface LoaderProps {
   /** 0 → 100, derived from real readiness gates (never a fake counter). */
   progress: number;
-  /** When true the overlay plays its exit and then unmounts. */
+  /** When true the overlay fades its progress bar and hands off the wordmark to Hero. */
   done: boolean;
-  onComplete: () => void;
+  onHandoff: (wordmarkRect: DOMRect | null) => void;
 }
 
-export function Loader({ progress, done, onComplete }: LoaderProps) {
+export function Loader({ progress, done, onHandoff }: LoaderProps) {
   const root = useRef<HTMLDivElement>(null);
+  const wordmarkRef = useRef<HTMLHeadingElement>(null);
   const doneRef = useRef(false);
-  const completeRef = useRef(onComplete);
-  completeRef.current = onComplete;
+  const handoffRef = useRef(onHandoff);
+  handoffRef.current = onHandoff;
 
   useLayoutEffect(() => {
     if (!done || doneRef.current) return;
     doneRef.current = true;
 
     const el = root.current;
-    if (!el) {
-      completeRef.current();
+    if (!el || prefersReducedMotion()) {
+      handoffRef.current(null);
       return;
     }
 
-    if (prefersReducedMotion()) {
-      gsap.set(el, { autoAlpha: 0 });
-      completeRef.current();
-      return;
-    }
-
+    const footer = el.querySelector('[data-loader="footer"]');
     const tl = gsap.timeline({
-      onComplete: () => completeRef.current(),
-      defaults: { ease: "expo.inOut" },
+      onComplete: () => {
+        const rect = wordmarkRef.current?.getBoundingClientRect() ?? null;
+        handoffRef.current(rect);
+      },
     });
 
-    const inner = el.querySelector('[data-loader="inner"]');
-    if (inner) {
-      tl.to(inner, { yPercent: -18, autoAlpha: 0, duration: 0.5, ease: "power2.in" });
+    if (footer) {
+      tl.to(footer, { y: 12, autoAlpha: 0, duration: 0.35, ease: "power2.inOut" });
+    } else {
+      tl.to({}, { duration: 0.05 });
     }
-    tl.to(el, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.9 }, inner ? 0.35 : 0);
 
     return () => {
       tl.kill();
@@ -52,32 +50,32 @@ export function Loader({ progress, done, onComplete }: LoaderProps) {
     <div
       ref={root}
       className="fixed inset-0 z-[100] flex flex-col justify-between overflow-hidden bg-ink px-[var(--gutter)] py-8"
-      style={{ clipPath: "inset(0% 0% 0% 0%)" }}
       role="status"
       aria-live="polite"
       aria-label="Loading portfolio"
     >
-      <div data-loader="inner" className="flex flex-col justify-between h-full">
-        <div className="flex flex-1 items-center justify-center">
-          <div className="text-center">
-            <h1 className="font-display text-[clamp(3rem,12vw,9rem)] leading-[0.9] text-paper">Vibin&nbsp;D.</h1>
-          </div>
-        </div>
+      <div className="flex flex-1 items-center justify-center">
+        <h1
+          ref={wordmarkRef}
+          className="font-display inline-block whitespace-nowrap text-[clamp(2.6rem,10vw,8rem)] leading-[1.32] text-paper/90"
+        >
+          VIBIN D
+        </h1>
+      </div>
 
-        <div className="flex flex-col gap-4">
-          <div className="flex items-end justify-between">
-            <span className="eyebrow">Preparing experience</span>
-            <span className="font-display text-[clamp(1.6rem,4vw,2.6rem)] leading-none text-paper tabular-nums">
-              {Math.round(progress)}
-              <span className="text-muted">%</span>
-            </span>
-          </div>
-          <div className="rule relative overflow-hidden" aria-hidden="true">
-            <div
-              className="absolute inset-y-0 left-0 bg-paper transition-[width] duration-500 ease-out"
-              style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-            />
-          </div>
+      <div data-loader="footer" className="flex flex-col gap-4">
+        <div className="flex items-end justify-between">
+          <span className="eyebrow">Preparing experience</span>
+          <span className="font-display text-[clamp(1.6rem,4vw,2.6rem)] leading-[1.2] text-paper tabular-nums">
+            {Math.round(progress)}
+            <span className="text-muted">%</span>
+          </span>
+        </div>
+        <div className="rule relative overflow-hidden" aria-hidden="true">
+          <div
+            className="absolute inset-y-0 left-0 bg-paper transition-[width] duration-500 ease-out"
+            style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+          />
         </div>
       </div>
     </div>

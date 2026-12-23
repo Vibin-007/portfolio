@@ -4,38 +4,101 @@ import { prefersReducedMotion } from "./transitions";
 const q = <T extends Element = HTMLElement>(root: ParentNode, selector: string) =>
   Array.from(root.querySelectorAll<T>(selector));
 
+/** Hides animated hero elements before the preloader hands off into the hero. */
+export function prepareHeroIntro(root: HTMLElement) {
+  if (prefersReducedMotion()) return;
+  const targets = [
+    ...q(root, '[data-hero="name"]'),
+    ...q(root, '[data-hero="portrait"]'),
+    ...q(root, '[data-hero="headline"] .mask-line'),
+    ...q(root, '[data-hero="subtitle"]'),
+    ...q(root, '[data-hero="ctas"]'),
+  ];
+  gsap.set(targets, { autoAlpha: 0, willChange: "transform, opacity" });
+}
+
 /**
- * Plays once, after the loader resolves, revealing hero typography in a
- * deliberate sequence.
+ * Plays once on preloader handoff: glides the centered wordmark into the full-width
+ * top backdrop, then rises the portrait from below while framing corners slide in.
  */
-export function createHeroIntro(root: HTMLElement): gsap.core.Timeline {
-  const words = q(root, '[data-hero="headline"] .word');
-  const name = q(root, '[data-hero="name"]');
+export function createHeroIntro(root: HTMLElement, handoffRect: DOMRect | null = null): gsap.core.Timeline {
+  const headlineLines = q(root, '[data-hero="headline"] .mask-line');
+  const nameEl = root.querySelector<HTMLElement>('[data-hero="name"]');
   const subtitle = q(root, '[data-hero="subtitle"]');
-  const ctas = q(root, '[data-hero="ctas"] > *');
-  const meta = q(root, '[data-hero="meta"] > *');
+  const ctas = q(root, '[data-hero="ctas"]');
   const portrait = q(root, '[data-hero="portrait"]');
 
-  const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+  const tl = gsap.timeline();
 
   if (prefersReducedMotion()) {
-    gsap.set([...words, ...name, ...subtitle, ...ctas, ...meta, ...portrait], {
+    gsap.set([...headlineLines, ...(nameEl ? [nameEl] : []), ...subtitle, ...ctas, ...portrait], {
       clearProps: "all",
-      opacity: 1,
+      autoAlpha: 1,
+      x: 0,
       y: 0,
-      yPercent: 0,
+      scale: 1,
     });
     return tl;
   }
 
-  gsap.set([...name, ...subtitle, ...ctas, ...meta, ...portrait], { autoAlpha: 1 });
+  if (nameEl) {
+    if (handoffRect && handoffRect.width > 0) {
+      const toRect = nameEl.getBoundingClientRect();
+      if (toRect.width > 0) {
+        const dx = handoffRect.left + handoffRect.width / 2 - (toRect.left + toRect.width / 2);
+        const dy = handoffRect.top + handoffRect.height / 2 - (toRect.top + toRect.height / 2);
+        const scale = handoffRect.width / toRect.width;
 
-  tl.from(words, { yPercent: 118, opacity: 0, duration: 1.2, stagger: 0.09 }, 0.1)
-    .from(portrait, { y: 30, autoAlpha: 0, duration: 1.1, ease: "power2.out" }, 0.25)
-    .from(name, { y: 22, autoAlpha: 0, duration: 0.9 }, 0.35)
-    .from(subtitle, { y: 24, autoAlpha: 0, duration: 0.9 }, 0.5)
-    .from(ctas, { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 0.65)
-    .from(meta, { y: 14, autoAlpha: 0, duration: 0.7, stagger: 0.06 }, 0.8);
+        tl.fromTo(
+          nameEl,
+          { x: dx, y: dy, scale, autoAlpha: 1, transformOrigin: "center center", force3D: true },
+          {
+            x: 0,
+            y: 0,
+            scale: 1,
+            duration: 1.0,
+            ease: "power3.inOut",
+            force3D: true,
+            clearProps: "transform,willChange",
+          },
+          0,
+        );
+      } else {
+        tl.fromTo(
+          nameEl,
+          { y: 36, autoAlpha: 0, force3D: true },
+          { y: 0, autoAlpha: 1, duration: 0.95, ease: "power3.out", force3D: true, clearProps: "transform,willChange" },
+          0,
+        );
+      }
+    } else {
+      tl.fromTo(
+        nameEl,
+        { y: 36, autoAlpha: 0, force3D: true },
+        { y: 0, autoAlpha: 1, duration: 0.95, ease: "power3.out", force3D: true, clearProps: "transform,willChange" },
+        0,
+      );
+    }
+  }
+
+  tl.fromTo(
+    portrait,
+    { y: () => Math.max(window.innerHeight, root.offsetHeight) + 40, autoAlpha: 1, force3D: true },
+    { y: 0, duration: 1.25, ease: "power3.out", force3D: true, clearProps: "transform,willChange" },
+    0.62,
+  )
+    .fromTo(
+      headlineLines,
+      { x: -48, autoAlpha: 0, force3D: true },
+      { x: 0, autoAlpha: 1, duration: 1.15, stagger: 0.1, ease: "power3.out", force3D: true, clearProps: "transform,willChange" },
+      0.86,
+    )
+    .fromTo(
+      [...subtitle, ...ctas],
+      { x: 48, autoAlpha: 0, force3D: true },
+      { x: 0, autoAlpha: 1, duration: 1.15, stagger: 0.12, ease: "power3.out", force3D: true, clearProps: "transform,willChange" },
+      0.94,
+    );
 
   return tl;
 }
@@ -56,7 +119,7 @@ export function setupHeroScroll(root: HTMLElement) {
         trigger: root,
         start: "top top",
         end: "bottom 30%",
-        scrub: true,
+        scrub: 0.4,
       },
     });
   }
@@ -69,7 +132,7 @@ export function setupHeroScroll(root: HTMLElement) {
         trigger: root,
         start: "top top",
         end: "bottom 55%",
-        scrub: true,
+        scrub: 0.4,
       },
     });
   }
