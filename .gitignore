@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Reanimate capture & verification artifacts
+.reanimate/

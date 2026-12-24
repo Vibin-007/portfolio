@@ -12,7 +12,6 @@ export const education: EducationEntry[] = [
     qualification: "B.Sc. (AI & Data Science)",
     institution: "Rathinam College of Arts and Science",
     period: "2024\u20132027",
-    status: "Currently Pursuing",
   },
   {
     id: "higher-secondary",

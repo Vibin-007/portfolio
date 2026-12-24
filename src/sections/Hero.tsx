@@ -102,7 +102,7 @@ export function Hero({ intro, handoffRect }: HeroProps) {
 
       <div
         data-hero="portrait"
-        className="pointer-events-none absolute inset-0 z-10 flex items-start justify-center pt-[7svh] sm:pt-[8svh] lg:items-end lg:pt-0 select-none"
+        className="pointer-events-none absolute inset-0 z-10 flex items-start justify-center pt-[17svh] sm:pt-[16svh] md:pt-[14svh] lg:items-end lg:pt-0 select-none"
       >
         <div className="relative flex items-center justify-center lg:translate-y-28 xl:translate-y-36">
           <div
@@ -116,7 +116,7 @@ export function Hero({ intro, handoffRect }: HeroProps) {
             height={940}
             loading="eager"
             decoding="async"
-            className="relative z-10 h-auto w-[114vw] sm:w-[88vw] lg:h-[108svh] lg:w-auto xl:h-[112svh] max-h-[1180px] object-contain drop-shadow-[0_25px_50px_rgba(0,0,0,0.9)]"
+            className="relative z-10 h-auto w-[108vw] sm:w-[84vw] md:w-[68vw] lg:h-[108svh] lg:w-auto xl:h-[112svh] max-h-[1180px] object-contain drop-shadow-[0_25px_50px_rgba(0,0,0,0.9)]"
             style={{
               maxWidth: "none",
               maskImage: "linear-gradient(to bottom, black 82%, rgba(0,0,0,0.85) 93%, transparent 100%)",
@@ -125,7 +125,7 @@ export function Hero({ intro, handoffRect }: HeroProps) {
           />
         </div>
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[32%] bg-gradient-to-t from-ink via-ink/60 via-35% to-transparent lg:h-[26%]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[56%] bg-gradient-to-t from-ink via-ink/80 via-45% to-transparent lg:h-[26%] lg:via-ink/60 lg:via-35%"
           aria-hidden="true"
         />
       </div>
@@ -138,19 +138,19 @@ export function Hero({ intro, handoffRect }: HeroProps) {
 
       <div
         data-hero="content"
-        className="relative z-30 flex min-h-[100svh] w-full flex-col justify-end px-5 pt-[38svh] pb-6 sm:px-8 sm:pt-[44svh] sm:pb-8 md:px-10 md:pt-12 md:pb-9 lg:px-12 lg:pb-10"
+        className="relative z-30 flex min-h-[100svh] w-full flex-col justify-end px-5 pt-[38svh] pb-8 sm:px-8 sm:pt-[44svh] sm:pb-10 md:px-10 md:pt-12 md:pb-9 lg:px-12 lg:pb-10"
       >
-        <div className="flex w-full flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-8 lg:gap-12">
-          <div data-hero="headline" className="self-start text-left md:max-w-[44%]">
+        <div className="flex w-full flex-col items-center gap-5 text-center md:flex-row md:items-end md:justify-between md:gap-8 md:text-left lg:gap-12">
+          <div data-hero="headline" className="self-center text-center drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)] md:max-w-[44%] md:self-start md:text-left md:drop-shadow-none">
             <SplitText as="h1" lines={hero.headlineLines} className="headline headline--hero" />
           </div>
 
-          <div className="flex max-w-md flex-col items-end self-end text-right md:max-w-[24rem] lg:max-w-[29rem] xl:max-w-[33rem]">
+          <div className="flex max-w-md flex-col items-center self-center text-center md:max-w-[24rem] md:items-end md:self-end md:text-right lg:max-w-[29rem] xl:max-w-[33rem]">
             <p data-hero="subtitle" className="body-lg">
               {hero.subtitle}
             </p>
 
-            <div data-hero="ctas" className="mt-5 flex flex-wrap items-center justify-end gap-3 sm:mt-6 sm:flex-nowrap lg:mt-7">
+            <div data-hero="ctas" className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-6 sm:flex-nowrap md:justify-end lg:mt-7">
               <button type="button" className="btn btn--solid whitespace-nowrap" onClick={() => scrollToTarget(hero.primaryCta.href)}>
                 {hero.primaryCta.label}
                 <ArrowUpRight size={15} strokeWidth={1.6} />

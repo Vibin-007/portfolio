@@ -2,6 +2,97 @@ import { gsap } from "./gsap";
 import { prefersReducedMotion } from "./transitions";
 
 /**
+ * Scroll-linked stacked-deck unfold choreography for the Skills section:
+ * row 0 stays anchored in flow while rows 1..N start tucked underneath it
+ * (negative Y offset + counter-clockwise tilt + overlap scrim) and fan out
+ * smoothly to flat rest as the list enters and scrolls to the top of the viewport.
+ */
+export function setupSkillsStack(listRoot: HTMLElement) {
+  const rows = gsap.utils.toArray<HTMLElement>("[data-skill-row]", listRoot);
+  if (!rows.length) return;
+
+  const scrims = rows.map((row) => row.querySelector<HTMLElement>("[data-skill-scrim]"));
+
+  if (prefersReducedMotion()) {
+    gsap.set(rows, { yPercent: 0, rotate: 0, clearProps: "transform,willChange" });
+    scrims.forEach((scrim) => {
+      if (scrim) gsap.set(scrim, { autoAlpha: 0 });
+    });
+    return;
+  }
+
+  // Matches the measured reference decelerating unfold curve: 1 - (1 - p)^1.5
+  const unfoldEase = (p: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 1.5);
+
+  const mm = gsap.matchMedia();
+
+  const buildTimeline = (yScale: number, degPerRow: number, maxDeg: number) => {
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: listRoot,
+        start: "top bottom",
+        end: "top 5%",
+        scrub: true,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    rows.forEach((row, index) => {
+      if (index === 0) {
+        tl.fromTo(
+          row,
+          { boxShadow: "0 24px 60px rgba(0, 0, 0, 0.95)" },
+          { boxShadow: "0 0px 0px rgba(0, 0, 0, 0)", ease: unfoldEase },
+          0,
+        );
+        return;
+      }
+
+      const startRotate = Math.max(-maxDeg, -degPerRow * index);
+      const scrim = scrims[index];
+
+      tl.fromTo(
+        row,
+        {
+          y: () => -(row.offsetTop - rows[0].offsetTop) * yScale,
+          rotate: startRotate,
+          boxShadow: "0 24px 60px rgba(0, 0, 0, 0.95)",
+          transformOrigin: "50% 0%",
+          force3D: true,
+        },
+        {
+          y: 0,
+          rotate: 0,
+          boxShadow: "0 0px 0px rgba(0, 0, 0, 0)",
+          ease: unfoldEase,
+          force3D: true,
+        },
+        0,
+      );
+
+      if (scrim) {
+        tl.fromTo(
+          scrim,
+          { autoAlpha: Math.min(0.85, 0.34 * index) },
+          { autoAlpha: 0, ease: unfoldEase },
+          0,
+        );
+      }
+    });
+  };
+
+  mm.add("(min-width: 768px)", () => {
+    buildTimeline(1, 7.0, 22);
+  });
+
+  mm.add("(max-width: 767px)", () => {
+    buildTimeline(0.38, 2.8, 11);
+  });
+
+  return () => mm.revert();
+}
+
+/**
  * Scroll-linked choreography for Selected Work cards: staggered card reveal,
  * top accent rule draw, and index number illumination.
  */

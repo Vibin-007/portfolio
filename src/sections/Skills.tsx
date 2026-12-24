@@ -1,102 +1,120 @@
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef } from "react";
+import { gsap } from "@/animations/gsap";
+import { setupSkillsStack } from "@/animations/scrollScenes";
 import { skills } from "@/data/skills";
 import { useReveal } from "@/hooks/useReveal";
 import { SectionHeading } from "@/components/SectionHeading";
 import { ToolIcon } from "@/components/ToolIcons";
 
 export function Skills() {
-  const ref = useReveal<HTMLElement>();
+  const sectionRef = useReveal<HTMLElement>();
+  const listRef = useRef<HTMLUListElement>(null);
+
+  useLayoutEffect(() => {
+    const listEl = listRef.current;
+    if (!listEl) return;
+
+    let cleanupMatchMedia: (() => void) | undefined;
+    const ctx = gsap.context(() => {
+      cleanupMatchMedia = setupSkillsStack(listEl);
+    }, listEl);
+
+    return () => {
+      cleanupMatchMedia?.();
+      ctx.revert();
+    };
+  }, []);
 
   return (
-    <section id="skills" ref={ref} className="section overflow-x-clip border-t border-line">
+    <section
+      id="skills"
+      ref={sectionRef}
+      className="relative overflow-x-clip border-t border-line bg-ink pt-20 pb-24 md:pt-28 md:pb-32"
+    >
       <div className="shell">
         <SectionHeading
           eyebrow="02 — Capabilities"
           lines={["TOOLS FOR TURNING", "IDEAS INTO REALITY"]}
         />
+      </div>
 
-        <ul className="mt-16 md:mt-20" data-reveal="stagger">
-          {skills.map((skill) => (
-            <li
-              key={skill.id}
-              className="group relative isolate -mx-4 overflow-hidden border-t border-line px-4 transition-colors duration-500 ease-[var(--ease-out-expo)] last:border-b hover:border-paper sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
-            >
-              <span
+      <ul
+        ref={listRef}
+        className="relative mt-16 md:mt-20 lg:mt-24"
+        aria-label="Skills and capabilities"
+      >
+        {skills.map((skill, index) => (
+          <li
+            key={skill.id}
+            data-skill-row
+            style={{ zIndex: skills.length - index }}
+            className="group relative border-t border-paper/16 bg-[#131313] will-change-transform last:border-b last:border-b-paper/16"
+          >
+            {index > 0 ? (
+              <div
+                data-skill-scrim
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 -z-10 translate-y-[102%] bg-paper transition-transform duration-700 ease-[var(--ease-out-expo)] will-change-transform group-hover:translate-y-0"
+                className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-gradient-to-b from-black/85 via-black/40 to-transparent"
               />
+            ) : null}
 
-              <div className="grid gap-6 py-9 md:grid-cols-12 md:gap-10 md:py-12">
-                <div className="md:col-span-2">
-                  <span className="inline-block font-display text-[clamp(1.8rem,3vw,2.6rem)] leading-[1.2] text-muted transition-[transform,color] duration-600 ease-[var(--ease-out-expo)] group-hover:text-ink md:group-hover:translate-x-1">
-                    {skill.index}
-                  </span>
-                </div>
+            <div className="shell relative z-10 grid grid-cols-1 items-start gap-y-6 py-8 md:grid-cols-[5.5rem_minmax(0,1.2fr)_minmax(0,1.55fr)_minmax(240px,310px)] md:items-center md:gap-x-8 md:py-10 lg:gap-x-10">
+              {/* Col 1: Big bold index */}
+              <div>
+                <span className="inline-block font-display text-[clamp(2rem,3.3vw,3rem)] leading-[1.15] tracking-[-0.02em] text-muted tabular-nums">
+                  {skill.index}
+                </span>
+              </div>
 
-                <div className="md:col-span-6">
-                  <h3 className="font-display text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.3] text-paper transition-[transform,color] duration-700 ease-[var(--ease-out-expo)] group-hover:text-ink md:group-hover:translate-x-3">
-                    {skill.title}
-                  </h3>
-                  <p className="mt-4 max-w-prose text-[0.95rem] leading-relaxed text-paper/65 transition-colors duration-500 ease-[var(--ease-out-expo)] group-hover:text-ink/75">
-                    {skill.description}
-                  </p>
-                </div>
+              {/* Col 2: Skill title */}
+              <div>
+                <h3 className="font-display text-[clamp(1.5rem,2.4vw,2.35rem)] leading-[1.32] tracking-[-0.02em] text-paper">
+                  {skill.title}
+                </h3>
+              </div>
 
-                <div className="md:col-span-4">
-                  <p className="eyebrow mb-4 transition-colors duration-500 ease-[var(--ease-out-expo)] group-hover:text-ink/65">
-                    {skill.listLabel}
-                  </p>
-                  <div className="grid items-center">
-                    <div className="col-start-1 row-start-1 flex flex-wrap gap-2 transition-[opacity,transform] duration-450 ease-[var(--ease-out-expo)] group-hover:pointer-events-none group-hover:-translate-y-2 group-hover:opacity-0">
-                      {skill.items.map((item) => (
-                        <span
-                          key={item}
-                          className="tag group-hover:border-ink/25 group-hover:text-ink/70"
-                        >
-                          {item}
-                        </span>
-                      ))}
-                    </div>
+              {/* Col 3: Description */}
+              <div>
+                <p className="max-w-[44ch] text-[0.9rem] leading-[1.8] text-paper/75 md:text-[0.95rem]">
+                  {skill.description}
+                </p>
+              </div>
 
-                    <div
-                      className={`col-start-1 row-start-1 pointer-events-none flex flex-wrap items-center group-hover:pointer-events-auto ${
-                        skill.items.length <= 3
-                          ? "gap-6 md:gap-8"
-                          : skill.items.length <= 5
-                            ? "gap-5 md:gap-6"
-                            : "gap-4 md:gap-5"
+              {/* Col 4 (rightmost): Tool icons replacing image card */}
+              <div className="md:flex md:justify-end">
+                <div
+                  className={`flex flex-wrap items-center md:justify-end ${
+                    skill.items.length <= 3
+                      ? "gap-5 md:gap-6"
+                      : skill.items.length <= 5
+                        ? "gap-4 md:gap-5"
+                        : "gap-3.5 md:gap-4"
+                  }`}
+                >
+                  {skill.items.map((item) => (
+                    <span
+                      key={item}
+                      title={item}
+                      aria-label={item}
+                      className={`inline-flex shrink-0 items-center justify-center text-paper/80 transition-[color,transform] duration-300 ease-[var(--ease-out-expo)] hover:scale-110 hover:text-paper ${
+                        skill.items.length <= 2
+                          ? "h-12 w-12 md:h-14 md:w-14"
+                          : skill.items.length <= 3
+                            ? "h-11 w-11 md:h-12 md:w-12"
+                            : skill.items.length <= 5
+                              ? "h-9 w-9 md:h-10 md:w-10"
+                              : "h-8 w-8 md:h-9 md:w-9"
                       }`}
                     >
-                      {skill.items.map((item, idx) => (
-                        <span
-                          key={item}
-                          title={item}
-                          aria-label={item}
-                          style={{ "--icon-delay": `${70 + idx * 40}ms` } as CSSProperties}
-                          className={`skill-icon inline-flex shrink-0 items-center justify-center text-ink/90 hover:text-ink ${
-                            skill.items.length <= 2
-                              ? "h-16 w-16 md:h-20 md:w-20"
-                              : skill.items.length <= 3
-                                ? "h-14 w-14 md:h-16 md:w-16"
-                                : skill.items.length <= 5
-                                  ? "h-12 w-12 md:h-14 md:w-14"
-                                  : "h-10 w-10 md:h-12 md:w-12"
-                          }`}
-                        >
-                          <ToolIcon
-                            name={item}
-                            className="h-full w-full transition-transform duration-300 ease-[var(--ease-out-expo)] hover:scale-110"
-                          />
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                      <ToolIcon name={item} className="h-full w-full" />
+                    </span>
+                  ))}
                 </div>
               </div>
-            </li>
-          ))}
-        </ul>
-      </div>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
