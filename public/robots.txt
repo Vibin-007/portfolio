@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vibinportfolio.vercel.app/sitemap.xml

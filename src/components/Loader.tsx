@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef } from "react";
+﻿import { useLayoutEffect, useRef } from "react";
 import { gsap } from "@/animations/gsap";
 import { prefersReducedMotion } from "@/animations/transitions";
 
 interface LoaderProps {
-  /** 0 → 100, derived from real readiness gates (never a fake counter). */
+  /** 0 â†’ 100, derived from real readiness gates (never a fake counter). */
   progress: number;
   /** When true the overlay fades its progress bar and hands off the wordmark to Hero. */
   done: boolean;
@@ -12,7 +12,7 @@ interface LoaderProps {
 
 export function Loader({ progress, done, onHandoff }: LoaderProps) {
   const root = useRef<HTMLDivElement>(null);
-  const wordmarkRef = useRef<HTMLHeadingElement>(null);
+  const wordmarkRef = useRef<HTMLParagraphElement>(null);
   const doneRef = useRef(false);
   const handoffRef = useRef(onHandoff);
   handoffRef.current = onHandoff;
@@ -55,12 +55,12 @@ export function Loader({ progress, done, onHandoff }: LoaderProps) {
       aria-label="Loading portfolio"
     >
       <div className="flex flex-1 items-center justify-center">
-        <h1
+        <p
           ref={wordmarkRef}
           className="font-display inline-block whitespace-nowrap text-[clamp(2.6rem,10vw,8rem)] leading-[1.32] text-paper/90"
         >
           VIBIN D
-        </h1>
+        </p>
       </div>
 
       <div data-loader="footer" className="flex flex-col gap-4">

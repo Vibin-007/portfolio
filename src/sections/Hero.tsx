@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+﻿import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { gsap } from "@/animations/gsap";
 import { createHeroIntro, prepareHeroIntro, setupHeroScroll } from "@/animations/heroTimeline";
@@ -111,7 +111,7 @@ export function Hero({ intro, handoffRect }: HeroProps) {
           />
           <img
             src="/images/PHOTO.webp"
-            alt={hero.name}
+            alt="Portrait of Vibin D., Full Stack Developer from Coimbatore"
             width={876}
             height={940}
             loading="eager"
